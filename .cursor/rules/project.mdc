@@ -1,0 +1,11 @@
+---
+description: Reglas del proyecto avatar-wall
+alwaysApply: true
+---
+- Stack: Next.js (App Router), TypeScript, Tailwind, Supabase, html-to-image.
+- Lee PLAN.md. Implementa solo la fase solicitada.
+- Estilo: consola oscura, esquinas rectas, JetBrains Mono, colores de la sección 3 de PLAN.md. Sin degradados ni sombras suaves.
+- Los mensajes son anónimos: nunca agregues campo de autor.
+- La seguridad vive en las reglas RLS de Supabase, no solo en la interfaz.
+- Nunca uses ni expongas la llave service_role.
+- Explica cada cambio paso a paso, con bloques if/elif explícitos antes que código comprimido. Lenguaje conciso y conversacional.

@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #070b14;
+  --panel: #0d1424;
+  --line: #1b2a4a;
+  --fg: #c9d6f2;
+  --strong: #ffffff;
+  --meme: #2f6bff;
+  --meme-fg: #7fa6ff;
+  --danger: #ff4d4d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-strong: var(--strong);
+  --color-meme: var(--meme);
+  --color-meme-fg: var(--meme-fg);
+  --color-danger: var(--danger);
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/* Consola: esquinas rectas en toda la interfaz. */
+*,
+*::before,
+*::after {
+  border-radius: 0;
+}

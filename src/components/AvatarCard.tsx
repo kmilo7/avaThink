@@ -1,16 +1,18 @@
 import Image from "next/image";
-import type { Avatar } from "@/lib/types";
+import type { Avatar, Zone } from "@/lib/types";
 
 type AvatarCardProps = {
   avatar: Avatar;
   selected: boolean;
   onSelect: (id: string) => void;
+  onWrite: (id: string, zone: Zone) => void;
 };
 
 export default function AvatarCard({
   avatar,
   selected,
   onSelect,
+  onWrite,
 }: AvatarCardProps) {
   const borderClass = selected
     ? "border-strong"
@@ -41,7 +43,7 @@ export default function AvatarCard({
           type="button"
           aria-label={`Escribir en words zone de ${avatar.name}`}
           onClick={() => {
-            onSelect(avatar.id);
+            onWrite(avatar.id, "words");
           }}
           className="h-8 flex-1 border-r border-line bg-strong"
         />
@@ -49,7 +51,7 @@ export default function AvatarCard({
           type="button"
           aria-label={`Escribir en meme zone de ${avatar.name}`}
           onClick={() => {
-            onSelect(avatar.id);
+            onWrite(avatar.id, "meme");
           }}
           className="h-8 flex-1 bg-meme"
         />

@@ -40,3 +40,13 @@ body {
 *::after {
   border-radius: 0;
 }
+
+@keyframes blink-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.blink-caret::placeholder {
+  animation: blink-caret 1s step-end infinite;
+}

@@ -1,16 +1,18 @@
 import AvatarCard from "@/components/AvatarCard";
-import type { Avatar } from "@/lib/types";
+import type { Avatar, Zone } from "@/lib/types";
 
 type AvatarGridProps = {
   avatars: Avatar[];
   selectedId: string;
   onSelect: (id: string) => void;
+  onWrite: (id: string, zone: Zone) => void;
 };
 
 export default function AvatarGrid({
   avatars,
   selectedId,
   onSelect,
+  onWrite,
 }: AvatarGridProps) {
   return (
     <section
@@ -26,6 +28,7 @@ export default function AvatarGrid({
             avatar={avatar}
             selected={selected}
             onSelect={onSelect}
+            onWrite={onWrite}
           />
         );
       })}

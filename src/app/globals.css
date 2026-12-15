@@ -74,6 +74,25 @@ body::after {
   animation: enter-console 200ms ease-out both;
 }
 
+@keyframes console-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-shake {
+  animation: console-shake 280ms ease-in-out;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -85,6 +104,7 @@ textarea:focus-visible,
 
 @media (prefers-reduced-motion: reduce) {
   .animate-enter,
+  .animate-shake,
   .blink-caret::placeholder {
     animation: none;
   }

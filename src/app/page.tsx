@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import AdminBar from "@/components/AdminBar";
 import AvatarGrid from "@/components/AvatarGrid";
+import EntryGate from "@/components/EntryGate";
 import ExportCard from "@/components/ExportCard";
 import MessageModal from "@/components/MessageModal";
 import ZonePanel from "@/components/ZonePanel";
@@ -112,7 +113,8 @@ export default function Home() {
   const editingEnabled = board?.editingEnabled ?? false;
 
   return (
-    <main className="min-h-full bg-bg px-4 py-6 sm:px-8">
+    <EntryGate isAdmin={isAdmin} avatarCount={avatars.length}>
+      <main className="min-h-full bg-bg px-4 py-6 sm:px-8">
       <header className="mb-6">
         <p className="text-xs tracking-[0.25em] text-meme-fg">[ AVATHINK ]</p>
         <h1 className="mt-2 text-2xl text-strong">
@@ -197,6 +199,7 @@ export default function Home() {
           onSave={handleSave}
         />
       ) : null}
-    </main>
+      </main>
+    </EntryGate>
   );
 }

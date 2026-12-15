@@ -181,3 +181,34 @@ from boards b,
   ('Sonia Velandia',       '/avatars/sonia_velandia.png',       34)
 ) as v(name, image_url, position)
 where b.slug = 'curso-soporte-ti';
+
+-- ---------------------------------------------------------------------
+-- 6. CÓDIGO DE ACCESO (Fase 9 - nivel 1)
+-- ---------------------------------------------------------------------
+
+create table board_secrets (
+  board_id uuid primary key references boards(id) on delete cascade,
+  access_code text not null
+);
+alter table board_secrets enable row level security;
+
+create or replace function check_access_code(p_slug text, p_code text)
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1
+    from boards b
+    join board_secrets s on s.board_id = b.id
+    where b.slug = p_slug
+      and lower(s.access_code) = lower(btrim(p_code))
+  );
+$$;
+
+grant execute on function check_access_code(text, text) to anon, authenticated;
+
+insert into board_secrets (board_id, access_code)
+select id, 'TI2026' from boards where slug = 'curso-soporte-ti';

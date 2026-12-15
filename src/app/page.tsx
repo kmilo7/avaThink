@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AdminBar from "@/components/AdminBar";
 import AvatarGrid from "@/components/AvatarGrid";
+import ExportCard from "@/components/ExportCard";
 import MessageModal from "@/components/MessageModal";
 import ZonePanel from "@/components/ZonePanel";
+import { exportNodeToPng } from "@/lib/export";
 import { getBoardSlug, getSupabaseClient } from "@/lib/supabase";
 import type { Avatar, Board, Message, Zone } from "@/lib/types";
 
@@ -94,6 +96,9 @@ export default function Home() {
     null,
   );
   const [adminError, setAdminError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -501,6 +506,24 @@ export default function Home() {
     }
   }
 
+  // Exporta el muro del avatar seleccionado a PNG
+  async function handleExport() {
+    if (!selected || exportRef.current === null || exporting) {
+      return;
+    }
+
+    setExporting(true);
+    setExportError(null);
+
+    try {
+      await exportNodeToPng(exportRef.current, selected.name);
+      setExporting(false);
+    } catch {
+      setExportError("No se pudo exportar la imagen.");
+      setExporting(false);
+    }
+  }
+
   const isAdmin = sessionUserId !== null;
   const editingEnabled = board?.editingEnabled ?? false;
 
@@ -541,6 +564,16 @@ export default function Home() {
           isAdmin={isAdmin}
           deletingMessageId={deletingMessageId}
           onDeleteMessage={handleDeleteMessage}
+          exporting={exporting}
+          exportError={exportError}
+          onExport={handleExport}
+        />
+      ) : null}
+      {!loading && !loadError && selected ? (
+        <ExportCard
+          cardRef={exportRef}
+          avatar={selected}
+          boardName={board?.name ?? "Curso Soporte TI"}
         />
       ) : null}
       {!loading && !loadError ? (

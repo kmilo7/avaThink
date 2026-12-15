@@ -6,6 +6,9 @@ type ZonePanelProps = {
   isAdmin?: boolean;
   deletingMessageId?: string | null;
   onDeleteMessage?: (messageId: string) => void;
+  exporting?: boolean;
+  exportError?: string | null;
+  onExport?: () => void;
 };
 
 function ZoneColumn({
@@ -72,6 +75,9 @@ export default function ZonePanel({
   isAdmin = false,
   deletingMessageId = null,
   onDeleteMessage,
+  exporting = false,
+  exportError = null,
+  onExport,
 }: ZonePanelProps) {
   const words = avatar.messages.filter((entry) => {
     if (entry.zone === "words") {
@@ -104,6 +110,21 @@ export default function ZonePanel({
           />
         </div>
         <h2 className="mt-3 text-center text-sm text-strong">{avatar.name}</h2>
+        {onExport ? (
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={onExport}
+            className="mt-3 w-full border border-line bg-bg px-3 py-2 text-xs tracking-[0.15em] text-strong hover:border-meme disabled:opacity-50"
+          >
+            {exporting ? "EXPORTANDO..." : "EXPORTAR"}
+          </button>
+        ) : null}
+        {exportError ? (
+          <p role="alert" className="mt-2 text-center text-xs text-danger">
+            {exportError}
+          </p>
+        ) : null}
       </div>
       <ZoneColumn
         zone="words"

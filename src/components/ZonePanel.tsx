@@ -3,14 +3,23 @@ import type { Avatar, Message, Zone } from "@/lib/types";
 
 type ZonePanelProps = {
   avatar: Avatar;
+  isAdmin?: boolean;
+  deletingMessageId?: string | null;
+  onDeleteMessage?: (messageId: string) => void;
 };
 
 function ZoneColumn({
   zone,
   messages,
+  isAdmin = false,
+  deletingMessageId = null,
+  onDeleteMessage,
 }: {
   zone: Zone;
   messages: Message[];
+  isAdmin?: boolean;
+  deletingMessageId?: string | null;
+  onDeleteMessage?: (messageId: string) => void;
 }) {
   const isWords = zone === "words";
   const label = isWords ? "[ WORDS_ZONE ]" : "[ MEME_ZONE ]";
@@ -26,9 +35,29 @@ function ZoneColumn({
       ) : (
         <ul className="space-y-3">
           {messages.map((entry) => {
+            const isDeleting = deletingMessageId === entry.id;
+
             return (
-              <li key={entry.id} className={`text-sm leading-6 ${textClass}`}>
-                {entry.content}
+              <li
+                key={entry.id}
+                className="flex items-start justify-between gap-3"
+              >
+                <span className={`text-sm leading-6 ${textClass}`}>
+                  {entry.content}
+                </span>
+                {isAdmin && onDeleteMessage ? (
+                  <button
+                    type="button"
+                    disabled={isDeleting}
+                    aria-label="Borrar mensaje"
+                    onClick={() => {
+                      onDeleteMessage(entry.id);
+                    }}
+                    className="shrink-0 border border-danger px-2 py-0.5 text-[11px] tracking-[0.1em] text-danger disabled:opacity-40"
+                  >
+                    {isDeleting ? "..." : "BORRAR"}
+                  </button>
+                ) : null}
               </li>
             );
           })}
@@ -38,7 +67,12 @@ function ZoneColumn({
   );
 }
 
-export default function ZonePanel({ avatar }: ZonePanelProps) {
+export default function ZonePanel({
+  avatar,
+  isAdmin = false,
+  deletingMessageId = null,
+  onDeleteMessage,
+}: ZonePanelProps) {
   const words = avatar.messages.filter((entry) => {
     if (entry.zone === "words") {
       return true;
@@ -71,8 +105,20 @@ export default function ZonePanel({ avatar }: ZonePanelProps) {
         </div>
         <h2 className="mt-3 text-center text-sm text-strong">{avatar.name}</h2>
       </div>
-      <ZoneColumn zone="words" messages={words} />
-      <ZoneColumn zone="meme" messages={memes} />
+      <ZoneColumn
+        zone="words"
+        messages={words}
+        isAdmin={isAdmin}
+        deletingMessageId={deletingMessageId}
+        onDeleteMessage={onDeleteMessage}
+      />
+      <ZoneColumn
+        zone="meme"
+        messages={memes}
+        isAdmin={isAdmin}
+        deletingMessageId={deletingMessageId}
+        onDeleteMessage={onDeleteMessage}
+      />
     </section>
   );
 }

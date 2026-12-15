@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import AdminBar from "@/components/AdminBar";
 import AvatarGrid from "@/components/AvatarGrid";
 import MessageModal from "@/components/MessageModal";
 import ZonePanel from "@/components/ZonePanel";
@@ -86,6 +87,55 @@ export default function Home() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [sessionUserId, setSessionUserId] = useState<string | null>(null);
+  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const [togglingEditing, setTogglingEditing] = useState(false);
+  const [deletingMessageId, setDeletingMessageId] = useState<string | null>(
+    null,
+  );
+  const [adminError, setAdminError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | null = null;
+
+    try {
+      const supabase = getSupabaseClient();
+
+      void supabase.auth.getSession().then(({ data }) => {
+        if (!active) {
+          return;
+        }
+
+        const user = data.session?.user ?? null;
+        setSessionUserId(user ? user.id : null);
+        setSessionEmail(user?.email ?? null);
+      });
+
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!active) {
+          return;
+        }
+
+        const user = session?.user ?? null;
+        setSessionUserId(user ? user.id : null);
+        setSessionEmail(user?.email ?? null);
+      });
+
+      unsubscribe = () => {
+        data.subscription.unsubscribe();
+      };
+    } catch {
+      // El error de configuración de Supabase se muestra en loadError.
+    }
+
+    return () => {
+      active = false;
+      if (unsubscribe !== null) {
+        unsubscribe();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -363,6 +413,95 @@ export default function Home() {
     }
   }
 
+  // Cambia boards.editing_enabled cuando hay sesión de admin
+  async function handleToggleEditing() {
+    if (board === null || togglingEditing) {
+      return;
+    }
+
+    setTogglingEditing(true);
+    setAdminError(null);
+
+    try {
+      const supabase = getSupabaseClient();
+      const nextValue = !board.editingEnabled;
+      const { data, error } = await supabase
+        .from("boards")
+        .update({ editing_enabled: nextValue })
+        .eq("id", board.id)
+        .select("id, slug, name, editing_enabled")
+        .single<BoardRow>();
+
+      if (error || !data) {
+        setAdminError("No tienes permiso para cambiar el estado de edición.");
+        setTogglingEditing(false);
+        return;
+      }
+
+      setBoard({
+        id: data.id,
+        slug: data.slug,
+        name: data.name,
+        editingEnabled: data.editing_enabled,
+      });
+      setTogglingEditing(false);
+    } catch {
+      setAdminError("No se pudo actualizar el estado de edición.");
+      setTogglingEditing(false);
+    }
+  }
+
+  // Borra un mensaje (permitido solo por RLS al dueño del tablero)
+  async function handleDeleteMessage(messageId: string) {
+    if (deletingMessageId !== null) {
+      return;
+    }
+
+    setDeletingMessageId(messageId);
+    setAdminError(null);
+
+    try {
+      const supabase = getSupabaseClient();
+      const { error } = await supabase
+        .from("messages")
+        .delete()
+        .eq("id", messageId);
+
+      if (error) {
+        setAdminError("No se pudo borrar el mensaje.");
+        setDeletingMessageId(null);
+        return;
+      }
+
+      setAvatars((current) => {
+        return current.map((avatar) => {
+          return {
+            ...avatar,
+            messages: avatar.messages.filter((entry) => entry.id !== messageId),
+          };
+        });
+      });
+      setDeletingMessageId(null);
+    } catch {
+      setAdminError("No se pudo borrar el mensaje.");
+      setDeletingMessageId(null);
+    }
+  }
+
+  // Cierra la sesión de administrador
+  async function handleSignOut() {
+    try {
+      const supabase = getSupabaseClient();
+      await supabase.auth.signOut();
+      setSessionUserId(null);
+      setSessionEmail(null);
+      setAdminError(null);
+    } catch {
+      setAdminError("No se pudo cerrar la sesión.");
+    }
+  }
+
+  const isAdmin = sessionUserId !== null;
   const editingEnabled = board?.editingEnabled ?? false;
 
   return (
@@ -373,6 +512,16 @@ export default function Home() {
           {board ? board.name : "avaThink"}
         </h1>
       </header>
+      {isAdmin && !loading && !loadError && board ? (
+        <AdminBar
+          editingEnabled={editingEnabled}
+          toggling={togglingEditing}
+          adminEmail={sessionEmail}
+          error={adminError}
+          onToggleEditing={handleToggleEditing}
+          onSignOut={handleSignOut}
+        />
+      ) : null}
       {loading ? (
         <p className="border border-line bg-panel px-4 py-3 text-xs text-fg">
           cargando tablero...
@@ -387,7 +536,12 @@ export default function Home() {
         </p>
       ) : null}
       {!loading && !loadError && selected ? (
-        <ZonePanel avatar={selected} />
+        <ZonePanel
+          avatar={selected}
+          isAdmin={isAdmin}
+          deletingMessageId={deletingMessageId}
+          onDeleteMessage={handleDeleteMessage}
+        />
       ) : null}
       {!loading && !loadError ? (
         <AvatarGrid

@@ -1,18 +1,22 @@
 type AdminBarProps = {
   editingEnabled: boolean;
   toggling: boolean;
+  avatarsOpen: boolean;
   adminEmail: string | null;
   error: string | null;
   onToggleEditing: () => void;
+  onToggleAvatars: () => void;
   onSignOut: () => void;
 };
 
 export default function AdminBar({
   editingEnabled,
   toggling,
+  avatarsOpen,
   adminEmail,
   error,
   onToggleEditing,
+  onToggleAvatars,
   onSignOut,
 }: AdminBarProps) {
   let toggleLabel = "EDICIÓN OFF";
@@ -45,6 +49,17 @@ export default function AdminBar({
             className={`border px-3 py-1.5 text-xs tracking-[0.15em] disabled:opacity-50 ${toggleClass}`}
           >
             {toggling ? "ACTUALIZANDO..." : toggleLabel}
+          </button>
+          <button
+            type="button"
+            onClick={onToggleAvatars}
+            className={`border px-3 py-1.5 text-xs tracking-[0.15em] ${
+              avatarsOpen
+                ? "border-meme bg-meme text-strong"
+                : "border-line bg-bg text-fg hover:border-fg"
+            }`}
+          >
+            [ AVATARES ]
           </button>
           <button
             type="button"

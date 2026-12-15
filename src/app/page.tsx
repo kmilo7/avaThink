@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import AdminBar from "@/components/AdminBar";
 import AvatarGrid from "@/components/AvatarGrid";
+import AvatarManager from "@/components/AvatarManager";
 import EntryGate from "@/components/EntryGate";
 import ExportCard from "@/components/ExportCard";
 import MessageModal from "@/components/MessageModal";
@@ -49,19 +50,24 @@ export default function Home() {
     adminError,
     toggleEditing,
     deleteMessage,
+    addAvatar,
+    deleteAvatar,
     signOut,
   } = useAdminSession({
     board,
+    avatars,
     setBoard,
     setAvatars,
   });
 
+  const [avatarsOpen, setAvatarsOpen] = useState(false);
   const [target, setTarget] = useState<WriteTarget | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const exportRef = useRef<HTMLDivElement>(null);
 
-  const selected = avatars.find((avatar) => avatar.id === selectedId);
+  const selected =
+    avatars.find((avatar) => avatar.id === selectedId) ?? avatars[0];
   const targetAvatar = avatars.find(
     (avatar) => target !== null && avatar.id === target.avatarId,
   );
@@ -125,10 +131,24 @@ export default function Home() {
         <AdminBar
           editingEnabled={editingEnabled}
           toggling={togglingEditing}
+          avatarsOpen={avatarsOpen}
           adminEmail={sessionEmail}
           error={adminError}
           onToggleEditing={toggleEditing}
+          onToggleAvatars={() => {
+            setAvatarsOpen((open) => !open);
+          }}
           onSignOut={signOut}
+        />
+      ) : null}
+      {isAdmin && avatarsOpen && !loading && !loadError && board ? (
+        <AvatarManager
+          avatars={avatars}
+          onAddAvatar={addAvatar}
+          onDeleteAvatar={deleteAvatar}
+          onClose={() => {
+            setAvatarsOpen(false);
+          }}
         />
       ) : null}
       {loading ? (

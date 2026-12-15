@@ -49,6 +49,7 @@ export default function ExportCard({
             <img
               src={avatar.imageUrl}
               alt={avatar.name}
+              crossOrigin="anonymous"
               className="h-full w-full object-cover"
             />
           </div>

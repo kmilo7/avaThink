@@ -65,3 +65,23 @@ export function removeMessageById(
     return { ...avatar, messages: filtered };
   });
 }
+
+export function appendUniqueAvatar(
+  avatars: Avatar[],
+  newAvatar: Avatar,
+): Avatar[] {
+  const exists = avatars.some((entry) => entry.id === newAvatar.id);
+
+  if (exists) {
+    return avatars;
+  }
+
+  return [...avatars, newAvatar].sort((a, b) => a.position - b.position);
+}
+
+export function removeAvatarById(
+  avatars: Avatar[],
+  avatarId: string,
+): Avatar[] {
+  return avatars.filter((entry) => entry.id !== avatarId);
+}

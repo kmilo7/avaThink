@@ -2,10 +2,13 @@
 
 import { useEffect, type Dispatch, type SetStateAction } from "react";
 import {
+  type AvatarRow,
   type BoardRow,
   type MessageRow,
+  appendUniqueAvatar,
   mapMessageRow,
   prependUniqueMessage,
+  removeAvatarById,
   removeMessageById,
 } from "@/lib/board-mappers";
 import { getSupabaseClient } from "@/lib/supabase";
@@ -93,6 +96,48 @@ export function useBoardRealtime({
 
           setAvatars((current) => {
             return removeMessageById(current, deletedId);
+          });
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "avatars",
+          filter: `board_id=eq.${boardId}`,
+        },
+        (payload) => {
+          const inserted = payload.new as AvatarRow;
+          const newAvatar: Avatar = {
+            id: inserted.id,
+            name: inserted.name,
+            imageUrl: inserted.image_url,
+            position: inserted.position,
+            messages: [],
+          };
+
+          setAvatars((current) => {
+            return appendUniqueAvatar(current, newAvatar);
+          });
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "avatars",
+        },
+        (payload) => {
+          const deletedId = (payload.old as { id?: string } | null)?.id;
+
+          if (!deletedId) {
+            return;
+          }
+
+          setAvatars((current) => {
+            return removeAvatarById(current, deletedId);
           });
         },
       )

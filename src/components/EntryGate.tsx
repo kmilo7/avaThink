@@ -131,7 +131,7 @@ export default function EntryGate({
 
       if (error) {
         setStatus("denied");
-        setErrorDetail("No se pudo validar el código.");
+        setErrorDetail("Error de conexión. No se pudo validar el código.");
         return;
       }
 
@@ -219,9 +219,7 @@ export default function EntryGate({
 
             {status === "denied" ? (
               <p role="alert" className="text-xs tracking-[0.15em] text-danger">
-                {errorDetail
-                  ? `ACCESO DENEGADO · ${errorDetail}`
-                  : "ACCESO DENEGADO"}
+                {errorDetail ? errorDetail : "ACCESO DENIED"}
               </p>
             ) : null}
 

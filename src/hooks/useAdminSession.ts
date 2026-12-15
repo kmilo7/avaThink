@@ -1,21 +1,48 @@
 "use client";
 
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import { type BoardRow, removeMessageById } from "@/lib/board-mappers";
+import {
+  type AvatarRow,
+  type BoardRow,
+  appendUniqueAvatar,
+  removeAvatarById,
+  removeMessageById,
+} from "@/lib/board-mappers";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { Avatar, Board } from "@/lib/types";
 
 type UseAdminSessionParams = {
   board: Board | null;
+  avatars: Avatar[];
   setBoard: Dispatch<SetStateAction<Board | null>>;
   setAvatars: Dispatch<SetStateAction<Avatar[]>>;
 };
 
+const STORAGE_PUBLIC_PREFIX = "/storage/v1/object/public/avatars/";
+
+function extractStoragePath(imageUrl: string): string | null {
+  const index = imageUrl.indexOf(STORAGE_PUBLIC_PREFIX);
+
+  if (index === -1) {
+    return null;
+  }
+
+  const rawPath = imageUrl.slice(index + STORAGE_PUBLIC_PREFIX.length);
+  const cleanPath = rawPath.split("?")[0];
+
+  if (cleanPath.length === 0) {
+    return null;
+  }
+
+  return decodeURIComponent(cleanPath);
+}
+
 /**
- * Gestiona la sesión de admin, el interruptor de edición y el borrado.
+ * Gestiona la sesión de admin, edición, borrado de mensajes y gestión de avatares.
  */
 export function useAdminSession({
   board,
+  avatars,
   setBoard,
   setAvatars,
 }: UseAdminSessionParams) {
@@ -137,6 +164,85 @@ export function useAdminSession({
     }
   }
 
+  async function addAvatar(name: string, file: File): Promise<string | null> {
+    if (board === null) {
+      return "El tablero no está cargado.";
+    }
+
+    const supabase = getSupabaseClient();
+    const fileName = `${crypto.randomUUID()}.png`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("avatars")
+      .upload(fileName, file, {
+        contentType: "image/png",
+        upsert: false,
+      });
+
+    if (uploadError) {
+      return "No se pudo subir la imagen a Storage.";
+    }
+
+    const { data: urlData } = supabase.storage
+      .from("avatars")
+      .getPublicUrl(fileName);
+
+    let maxPosition = 0;
+    for (const item of avatars) {
+      if (item.position > maxPosition) {
+        maxPosition = item.position;
+      }
+    }
+
+    const { data: insertedRow, error: insertError } = await supabase
+      .from("avatars")
+      .insert({
+        board_id: board.id,
+        name,
+        image_url: urlData.publicUrl,
+        position: maxPosition + 1,
+      })
+      .select("id, name, image_url, position")
+      .single<AvatarRow>();
+
+    if (insertError || !insertedRow) {
+      await supabase.storage.from("avatars").remove([fileName]);
+      return "No se pudo guardar el avatar en la base de datos.";
+    }
+
+    const created: Avatar = {
+      id: insertedRow.id,
+      name: insertedRow.name,
+      imageUrl: insertedRow.image_url,
+      position: insertedRow.position,
+      messages: [],
+    };
+
+    setAvatars((current) => appendUniqueAvatar(current, created));
+    return null;
+  }
+
+  async function deleteAvatar(avatar: Avatar): Promise<string | null> {
+    const supabase = getSupabaseClient();
+    const { error: deleteError } = await supabase
+      .from("avatars")
+      .delete()
+      .eq("id", avatar.id);
+
+    if (deleteError) {
+      return "No se pudo eliminar el avatar.";
+    }
+
+    const storagePath = extractStoragePath(avatar.imageUrl);
+
+    if (storagePath !== null) {
+      await supabase.storage.from("avatars").remove([storagePath]);
+    }
+
+    setAvatars((current) => removeAvatarById(current, avatar.id));
+    return null;
+  }
+
   async function signOut() {
     try {
       const supabase = getSupabaseClient();
@@ -157,6 +263,8 @@ export function useAdminSession({
     adminError,
     toggleEditing,
     deleteMessage,
+    addAvatar,
+    deleteAvatar,
     signOut,
   };
 }

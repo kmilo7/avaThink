@@ -23,17 +23,62 @@ export default function MessageModal({
   onSave,
 }: MessageModalProps) {
   const [text, setText] = useState("");
+  const dialogRef = useRef<HTMLFormElement>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const isWords = zone === "words";
   const trimmed = text.trim();
   const canSave = trimmed.length > 0 && !saving;
 
   useEffect(() => {
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     fieldRef.current?.focus();
 
+    return () => {
+      previousFocusRef.current?.focus();
+    };
+  }, []);
+
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !saving) {
         onCancel();
+        return;
+      }
+
+      if (event.key !== "Tab" || dialogRef.current === null) {
+        return;
+      }
+
+      const focusables = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          "textarea:not(:disabled), button:not(:disabled), input:not(:disabled), [href], [tabindex]:not([tabindex='-1'])",
+        ),
+      );
+
+      if (focusables.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey) {
+        if (active === first || !dialogRef.current.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+        return;
+      }
+
+      if (active === last || !dialogRef.current.contains(active)) {
+        event.preventDefault();
+        first.focus();
       }
     }
 
@@ -58,6 +103,7 @@ export default function MessageModal({
       }}
     >
       <form
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`Mensaje para ${name}`}

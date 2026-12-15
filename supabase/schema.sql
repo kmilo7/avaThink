@@ -137,7 +137,7 @@ insert into boards (slug, name, owner_id)
 values (
   'curso-soporte-ti',
   'Curso Soporte TI',
-  (select id from auth.users where email = 'camilom.dev@gmail.com')
+  (select id from auth.users where email = 'TU_CORREO@ejemplo.com')
 );
 
 -- Un insert por avatar (o uno solo con varias filas). Las imágenes viven en public/avatars/

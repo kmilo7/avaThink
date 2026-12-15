@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, type Dispatch, type SetStateAction } from "react";
+import {
+  type BoardRow,
+  type MessageRow,
+  mapMessageRow,
+  prependUniqueMessage,
+  removeMessageById,
+} from "@/lib/board-mappers";
+import { getSupabaseClient } from "@/lib/supabase";
+import type { Avatar, Board } from "@/lib/types";
+
+type UseBoardRealtimeParams = {
+  boardId: string | null;
+  setBoard: Dispatch<SetStateAction<Board | null>>;
+  setAvatars: Dispatch<SetStateAction<Avatar[]>>;
+};
+
+/**
+ * Suscribe el tablero a cambios en tiempo real de `boards` y `messages`.
+ */
+export function useBoardRealtime({
+  boardId,
+  setBoard,
+  setAvatars,
+}: UseBoardRealtimeParams) {
+  useEffect(() => {
+    if (boardId === null) {
+      return;
+    }
+
+    const supabase = getSupabaseClient();
+    const channel = supabase
+      .channel(`board-realtime-${boardId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "boards",
+          filter: `id=eq.${boardId}`,
+        },
+        (payload) => {
+          const updated = payload.new as Partial<BoardRow>;
+
+          setBoard((current) => {
+            if (current === null) {
+              return current;
+            }
+
+            return {
+              ...current,
+              name:
+                typeof updated.name === "string" ? updated.name : current.name,
+              editingEnabled:
+                typeof updated.editing_enabled === "boolean"
+                  ? updated.editing_enabled
+                  : current.editingEnabled,
+            };
+          });
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+        },
+        (payload) => {
+          const inserted = payload.new as MessageRow;
+          const newMessage = mapMessageRow(inserted);
+
+          setAvatars((current) => {
+            return prependUniqueMessage(current, newMessage);
+          });
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "messages",
+        },
+        (payload) => {
+          const deletedId = (payload.old as { id?: string } | null)?.id;
+
+          if (!deletedId) {
+            return;
+          }
+
+          setAvatars((current) => {
+            return removeMessageById(current, deletedId);
+          });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [boardId, setAvatars, setBoard]);
+}

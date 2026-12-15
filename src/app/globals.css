@@ -74,6 +74,22 @@ body::after {
   animation: enter-console 200ms ease-out both;
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #2f6bff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter,
+  .blink-caret::placeholder {
+    animation: none;
+  }
+}
+
 @keyframes blink-caret {
   50% {
     opacity: 0;

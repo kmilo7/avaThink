@@ -15,3 +15,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Reglas del proyecto avaThink
+
+- Stack: Next.js (App Router), TypeScript, Tailwind, Supabase, html-to-image.
+- Lee PLAN.md. Implementa solo la fase solicitada.
+- Estilo: consola oscura, esquinas rectas, JetBrains Mono, colores de la sección 3 de PLAN.md. Sin degradados ni sombras suaves.
+- Los mensajes son anónimos: nunca agregues campo de autor.
+- La seguridad vive en las reglas RLS de Supabase, no solo en la interfaz.
+- Nunca uses ni expongas la llave service_role.
+- Explica cada cambio paso a paso, con bloques if/elif explícitos antes que código comprimido. Lenguaje conciso y conversacional.
+- Al terminar cada fase, haz commit y push a https://github.com/kmilo7/avaThink.

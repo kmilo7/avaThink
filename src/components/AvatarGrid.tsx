@@ -4,6 +4,7 @@ import type { Avatar, Zone } from "@/lib/types";
 type AvatarGridProps = {
   avatars: Avatar[];
   selectedId: string;
+  editingEnabled: boolean;
   onSelect: (id: string) => void;
   onWrite: (id: string, zone: Zone) => void;
 };
@@ -11,6 +12,7 @@ type AvatarGridProps = {
 export default function AvatarGrid({
   avatars,
   selectedId,
+  editingEnabled,
   onSelect,
   onWrite,
 }: AvatarGridProps) {
@@ -27,6 +29,7 @@ export default function AvatarGrid({
             key={avatar.id}
             avatar={avatar}
             selected={selected}
+            editingEnabled={editingEnabled}
             onSelect={onSelect}
             onWrite={onWrite}
           />

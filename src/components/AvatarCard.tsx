@@ -4,6 +4,7 @@ import type { Avatar, Zone } from "@/lib/types";
 type AvatarCardProps = {
   avatar: Avatar;
   selected: boolean;
+  editingEnabled: boolean;
   onSelect: (id: string) => void;
   onWrite: (id: string, zone: Zone) => void;
 };
@@ -11,6 +12,7 @@ type AvatarCardProps = {
 export default function AvatarCard({
   avatar,
   selected,
+  editingEnabled,
   onSelect,
   onWrite,
 }: AvatarCardProps) {
@@ -38,24 +40,26 @@ export default function AvatarCard({
         </div>
         <p className="truncate px-2 py-2 text-xs text-strong">{avatar.name}</p>
       </button>
-      <div className="flex border-t border-line">
-        <button
-          type="button"
-          aria-label={`Escribir en words zone de ${avatar.name}`}
-          onClick={() => {
-            onWrite(avatar.id, "words");
-          }}
-          className="h-8 flex-1 border-r border-line bg-strong"
-        />
-        <button
-          type="button"
-          aria-label={`Escribir en meme zone de ${avatar.name}`}
-          onClick={() => {
-            onWrite(avatar.id, "meme");
-          }}
-          className="h-8 flex-1 bg-meme"
-        />
-      </div>
+      {editingEnabled ? (
+        <div className="flex border-t border-line">
+          <button
+            type="button"
+            aria-label={`Escribir en words zone de ${avatar.name}`}
+            onClick={() => {
+              onWrite(avatar.id, "words");
+            }}
+            className="h-8 flex-1 border-r border-line bg-strong"
+          />
+          <button
+            type="button"
+            aria-label={`Escribir en meme zone de ${avatar.name}`}
+            onClick={() => {
+              onWrite(avatar.id, "meme");
+            }}
+            className="h-8 flex-1 bg-meme"
+          />
+        </div>
+      ) : null}
     </article>
   );
 }

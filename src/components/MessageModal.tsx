@@ -8,6 +8,8 @@ const MAX_LENGTH = 280;
 type MessageModalProps = {
   zone: Zone;
   name: string;
+  saving?: boolean;
+  error?: string | null;
   onCancel: () => void;
   onSave: (content: string) => void;
 };
@@ -15,6 +17,8 @@ type MessageModalProps = {
 export default function MessageModal({
   zone,
   name,
+  saving = false,
+  error = null,
   onCancel,
   onSave,
 }: MessageModalProps) {
@@ -22,13 +26,13 @@ export default function MessageModal({
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const isWords = zone === "words";
   const trimmed = text.trim();
-  const canSave = trimmed.length > 0;
+  const canSave = trimmed.length > 0 && !saving;
 
   useEffect(() => {
     fieldRef.current?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !saving) {
         onCancel();
       }
     }
@@ -37,7 +41,7 @@ export default function MessageModal({
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [onCancel]);
+  }, [onCancel, saving]);
 
   const boxClass = isWords
     ? "bg-strong text-bg"
@@ -48,7 +52,7 @@ export default function MessageModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-bg/70 px-4 backdrop-blur-sm"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
+        if (event.target === event.currentTarget && !saving) {
           onCancel();
         }
       }}
@@ -73,13 +77,22 @@ export default function MessageModal({
           value={text}
           maxLength={MAX_LENGTH}
           rows={5}
+          disabled={saving}
           placeholder="_"
           aria-label="Mensaje"
           onChange={(event) => {
             setText(event.target.value);
           }}
-          className="blink-caret mt-4 w-full resize-none bg-transparent text-sm leading-6 outline-none placeholder:text-current"
+          className="blink-caret mt-4 w-full resize-none bg-transparent text-sm leading-6 outline-none placeholder:text-current disabled:opacity-60"
         />
+        {error ? (
+          <p
+            role="alert"
+            className="mt-3 border border-danger bg-bg px-3 py-2 text-xs text-danger"
+          >
+            {error}
+          </p>
+        ) : null}
         <div className="mt-3 flex items-center justify-between gap-3">
           <p className="text-xs">
             {text.length}/{MAX_LENGTH}
@@ -87,8 +100,9 @@ export default function MessageModal({
           <div className="flex gap-2">
             <button
               type="button"
+              disabled={saving}
               onClick={onCancel}
-              className="border border-current px-3 py-2 text-xs tracking-[0.15em]"
+              className="border border-current px-3 py-2 text-xs tracking-[0.15em] disabled:opacity-40"
             >
               CANCELAR
             </button>
@@ -97,7 +111,7 @@ export default function MessageModal({
               disabled={!canSave}
               className="border border-bg bg-bg px-3 py-2 text-xs tracking-[0.15em] text-strong disabled:opacity-40"
             >
-              GUARDAR
+              {saving ? "GUARDANDO..." : "GUARDAR"}
             </button>
           </div>
         </div>

@@ -6,7 +6,7 @@
   --line: #1b2a4a;
   --fg: #c9d6f2;
   --strong: #ffffff;
-  --meme: #2f6bff;
+  --meme: #183538;
   --meme-fg: #7fa6ff;
   --danger: #ff4d4d;
 }
@@ -34,11 +34,44 @@ body {
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-/* Consola: esquinas rectas en toda la interfaz. */
-*,
-*::before,
-*::after {
-  border-radius: 0;
+/* Consola: esquinas rectas por defecto, permitiendo redondeos puntuales. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-radius: 0;
+  }
+}
+
+/* Textura tenue de scanlines sobre toda la consola. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@keyframes enter-console {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: enter-console 200ms ease-out both;
 }
 
 @keyframes blink-caret {

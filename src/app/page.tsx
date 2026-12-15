@@ -87,6 +87,7 @@ export default function Home() {
   const [target, setTarget] = useState<WriteTarget | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
@@ -254,7 +255,7 @@ export default function Home() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadTick]);
 
   const boardId = board?.id ?? null;
 
@@ -546,17 +547,39 @@ export default function Home() {
         />
       ) : null}
       {loading ? (
-        <p className="border border-line bg-panel px-4 py-3 text-xs text-fg">
-          cargando tablero...
-        </p>
+        <section
+          aria-label="Cargando tablero"
+          className="animate-enter space-y-6"
+        >
+          <div className="border border-line bg-panel px-4 py-3 text-xs text-fg">
+            [ CARGANDO TABLERO... ]
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="aspect-square border border-line bg-panel" />
+            <div className="aspect-square border border-line bg-panel" />
+            <div className="aspect-square border border-line bg-panel" />
+            <div className="aspect-square border border-line bg-panel" />
+          </div>
+        </section>
       ) : null}
       {loadError ? (
-        <p
+        <div
           role="alert"
-          className="border border-danger bg-panel px-4 py-3 text-xs text-danger"
+          className="animate-enter flex flex-wrap items-center justify-between gap-3 border border-danger bg-panel px-4 py-3 text-xs text-danger"
         >
-          {loadError}
-        </p>
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadTick((value) => value + 1);
+            }}
+            className="border border-danger px-3 py-1.5 text-xs tracking-[0.15em] text-danger"
+          >
+            REINTENTAR
+          </button>
+        </div>
       ) : null}
       {!loading && !loadError && selected ? (
         <ZonePanel

@@ -96,9 +96,9 @@ export default function ZonePanel({
   });
 
   return (
-    <section className="grid gap-3 lg:grid-cols-[minmax(240px,320px)_1fr_1fr] lg:items-stretch">
+    <section className="animate-enter grid gap-3 lg:grid-cols-[minmax(240px,320px)_1fr_1fr] lg:items-stretch">
       <div className="border border-line bg-panel p-3 sm:p-4">
-        <div className="relative aspect-square w-full border border-line">
+        <div className="relative aspect-square w-full overflow-hidden rounded-[4px] border border-line">
           <Image
             src={avatar.imageUrl}
             alt={avatar.name}

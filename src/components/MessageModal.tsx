@@ -61,7 +61,7 @@ export default function MessageModal({
         role="dialog"
         aria-modal="true"
         aria-label={`Mensaje para ${name}`}
-        className={`w-full max-w-lg border border-bg p-4 ${boxClass}`}
+        className={`animate-enter w-full max-w-lg border border-bg p-4 ${boxClass}`}
         onSubmit={(event) => {
           event.preventDefault();
           if (!canSave) {
@@ -72,6 +72,9 @@ export default function MessageModal({
       >
         <p className="text-xs tracking-[0.2em]">{label}</p>
         <p className="mt-2 text-sm">{name}</p>
+        <p className="mt-1 text-[11px] opacity-80">
+          Mensaje anónimo. Mantén el respeto; el admin puede moderar.
+        </p>
         <textarea
           ref={fieldRef}
           value={text}

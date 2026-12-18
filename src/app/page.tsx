@@ -7,12 +7,14 @@ import AvatarManager from "@/components/AvatarManager";
 import EntryGate from "@/components/EntryGate";
 import ExportCard from "@/components/ExportCard";
 import MessageModal from "@/components/MessageModal";
-import ZonePanel from "@/components/ZonePanel";
+import StatsStrip from "@/components/StatsStrip";
+import ViewModal from "@/components/ViewModal";
 import { useAdminSession } from "@/hooks/useAdminSession";
 import { useBoardData } from "@/hooks/useBoardData";
 import { useBoardRealtime } from "@/hooks/useBoardRealtime";
 import { exportNodeToPng } from "@/lib/export";
 import type { Zone } from "@/lib/types";
+import ActivityTicker from "@/components/ActivityTicker";
 
 type WriteTarget = {
   avatarId: string;
@@ -36,10 +38,10 @@ export default function Home() {
     saveMessage,
   } = useBoardData();
 
-  useBoardRealtime({
-    boardId: board?.id ?? null,
-    setBoard,
-    setAvatars,
+  const { activeAvatarId, recentEvents } = useBoardRealtime({
+  boardId: board?.id ?? null,
+  setBoard,
+  setAvatars,
   });
 
   const {
@@ -62,6 +64,7 @@ export default function Home() {
 
   const [avatarsOpen, setAvatarsOpen] = useState(false);
   const [target, setTarget] = useState<WriteTarget | null>(null);
+  const [viewOpen, setViewOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const exportRef = useRef<HTMLDivElement>(null);
@@ -78,6 +81,18 @@ export default function Home() {
     clearSaveError();
     setTarget({ avatarId, zone });
   }
+
+  // Abre el modal VIEW para el avatar elegido
+  function handleView(avatarId: string) {
+    setSelectedId(avatarId);
+    setExportError(null);
+    setViewOpen(true);
+  }
+
+  // Cierra el modal VIEW
+  const handleCloseView = useCallback(() => {
+    setViewOpen(false);
+  }, []);
 
   // Cierra el modal sin guardar
   const handleCancel = useCallback(() => {
@@ -117,6 +132,10 @@ export default function Home() {
   }
 
   const editingEnabled = board?.editingEnabled ?? false;
+  const messageCount = avatars.reduce(
+    (total, avatar) => total + avatar.messages.length,
+    0,
+  );
 
   return (
     <EntryGate isAdmin={isAdmin} avatarCount={avatars.length}>
@@ -127,6 +146,7 @@ export default function Home() {
           {board ? board.name : "avaThink"}
         </h1>
       </header>
+      <ActivityTicker events={recentEvents} avatars={avatars} />
       {isAdmin && !loading && !loadError && board ? (
         <AdminBar
           editingEnabled={editingEnabled}
@@ -182,15 +202,11 @@ export default function Home() {
           </button>
         </div>
       ) : null}
-      {!loading && !loadError && selected ? (
-        <ZonePanel
-          avatar={selected}
-          isAdmin={isAdmin}
-          deletingMessageId={deletingMessageId}
-          onDeleteMessage={deleteMessage}
-          exporting={exporting}
-          exportError={exportError}
-          onExport={handleExport}
+      {!loading && !loadError ? (
+        <StatsStrip
+          avatarCount={avatars.length}
+          messageCount={messageCount}
+          editingEnabled={editingEnabled}
         />
       ) : null}
       {!loading && !loadError && selected ? (
@@ -203,10 +219,22 @@ export default function Home() {
       {!loading && !loadError ? (
         <AvatarGrid
           avatars={avatars}
-          selectedId={selectedId}
+          activeAvatarId={activeAvatarId}
           editingEnabled={editingEnabled}
-          onSelect={setSelectedId}
+          onView={handleView}
           onWrite={handleWrite}
+        />
+      ) : null}
+      {viewOpen && selected ? (
+        <ViewModal
+          avatar={selected}
+          isAdmin={isAdmin}
+          deletingMessageId={deletingMessageId}
+          onDeleteMessage={deleteMessage}
+          exporting={exporting}
+          exportError={exportError}
+          onExport={handleExport}
+          onClose={handleCloseView}
         />
       ) : null}
       {target !== null && targetAvatar ? (

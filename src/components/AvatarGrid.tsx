@@ -3,34 +3,33 @@ import type { Avatar, Zone } from "@/lib/types";
 
 type AvatarGridProps = {
   avatars: Avatar[];
-  selectedId: string;
+  activeAvatarId: string | null;
   editingEnabled: boolean;
-  onSelect: (id: string) => void;
+  onView: (id: string) => void;
   onWrite: (id: string, zone: Zone) => void;
 };
 
 export default function AvatarGrid({
   avatars,
-  selectedId,
+  activeAvatarId,
   editingEnabled,
-  onSelect,
+  onView,
   onWrite,
 }: AvatarGridProps) {
   return (
     <section
       aria-label="Avatares"
-      className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4"
+      className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 xl:grid-cols-8"
     >
       {avatars.map((avatar) => {
-        const selected = avatar.id === selectedId;
 
         return (
           <AvatarCard
             key={avatar.id}
             avatar={avatar}
-            selected={selected}
+            active={avatar.id === activeAvatarId}
             editingEnabled={editingEnabled}
-            onSelect={onSelect}
+            onView={onView}
             onWrite={onWrite}
           />
         );

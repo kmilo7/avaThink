@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   type AvatarRow,
   type BoardRow,
@@ -20,6 +20,13 @@ type UseBoardRealtimeParams = {
   setAvatars: Dispatch<SetStateAction<Avatar[]>>;
 };
 
+export type ActivityEvent = {
+  id: string;
+  avatarId: string;
+  zone: "words" | "meme";
+  createdAt: string;
+};
+
 /**
  * Suscribe el tablero a cambios en tiempo real de `boards` y `messages`.
  */
@@ -28,6 +35,9 @@ export function useBoardRealtime({
   setBoard,
   setAvatars,
 }: UseBoardRealtimeParams) {
+  const [activeAvatarId, setActiveAvatarId] = useState<string | null>(null);
+  const [recentEvents, setRecentEvents] = useState<ActivityEvent[]>([]);
+  const pulseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (boardId === null) {
       return;
@@ -74,6 +84,27 @@ export function useBoardRealtime({
         (payload) => {
           const inserted = payload.new as MessageRow;
           const newMessage = mapMessageRow(inserted);
+
+          setActiveAvatarId(inserted.avatar_id);
+
+          setRecentEvents((current) => [
+            {
+              id: inserted.id,
+              avatarId: inserted.avatar_id,
+              zone: inserted.zone,
+              createdAt: inserted.created_at,
+            },
+            ...current,
+          ].slice(0, 5));
+
+          if (pulseTimer.current !== null) {
+            clearTimeout(pulseTimer.current);
+          }
+
+          pulseTimer.current = setTimeout(() => {
+            setActiveAvatarId(null);
+            pulseTimer.current = null;
+          }, 1200);
 
           setAvatars((current) => {
             return prependUniqueMessage(current, newMessage);
@@ -144,7 +175,18 @@ export function useBoardRealtime({
       .subscribe();
 
     return () => {
+      if (pulseTimer.current !== null) {
+        clearTimeout(pulseTimer.current);
+        pulseTimer.current = null;
+      }
+
       void supabase.removeChannel(channel);
     };
+  
   }, [boardId, setAvatars, setBoard]);
+  return {
+  activeAvatarId,
+  recentEvents,
+  };
+  
 }

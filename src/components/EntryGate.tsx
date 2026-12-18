@@ -70,9 +70,9 @@ export default function EntryGate({
   const hasAccess = isAdmin || grantedInSession || savedInStorage;
 
   const bootLines = [
-    "> iniciando avaThink...",
-    "> conectando con la base de datos... OK",
-    `> cargando ${avatarCount} avatares... OK`,
+    "> initializing avaThink...",
+    "> connecting to the database... OK",
+    `> loading ${avatarCount} IT Support Specialists... OK`,
   ];
 
   const shownLines = reducedMotion ? bootLines.length : visibleLines;
@@ -131,7 +131,7 @@ export default function EntryGate({
 
       if (error) {
         setStatus("denied");
-        setErrorDetail("Error de conexión. No se pudo validar el código.");
+        setErrorDetail("Connection error. Could not validate the code.");
         return;
       }
 
@@ -158,7 +158,7 @@ export default function EntryGate({
       setStatus("denied");
     } catch {
       setStatus("denied");
-      setErrorDetail("Error de conexión al validar el código.");
+      setErrorDetail("Connection error while validating the code.");
     }
   }
 
@@ -190,7 +190,7 @@ export default function EntryGate({
               className="flex items-center gap-2 border border-line bg-bg px-3 py-2 text-sm text-strong"
             >
               <span className="shrink-0 text-meme-fg">
-                &gt; código de acceso:
+                &gt; access code:
               </span>
               <input
                 ref={inputRef}
@@ -229,7 +229,7 @@ export default function EntryGate({
                 disabled={status === "checking" || status === "granted"}
                 className="border border-meme bg-meme px-4 py-2 text-xs tracking-[0.15em] text-strong disabled:opacity-50"
               >
-                {status === "checking" ? "VALIDANDO..." : "ENTRAR"}
+                {status === "checking" ? "CHECKING..." : "ENTER"}
               </button>
             </div>
           </form>

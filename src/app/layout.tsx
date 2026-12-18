@@ -11,7 +11,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "avaThink",
   description:
-    "Mensajes anónimos sobre cómo un grupo percibe a cada compañero.",
+    "Anonymous messages about how a group perceives each individual member.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -89,7 +89,7 @@ export default function ExportCard({
               [ MEME_ZONE ]
             </p>
             {memes.length === 0 ? (
-              <p className="text-sm text-fg">sin mensajes</p>
+              <p className="text-sm text-fg">no messages yet</p>
             ) : (
               <ul className="space-y-3">
                 {memes.map((entry) => {
@@ -108,7 +108,7 @@ export default function ExportCard({
         </div>
 
         <footer className="mt-6 flex items-center justify-between border border-line bg-panel px-6 py-4 text-xs tracking-[0.15em] text-fg">
-          <span>{boardName} · avaThink por kmilo7</span>
+          <span>{boardName} · avaThink by kmilo7</span>
           <span>{dateLabel}</span>
         </footer>
       </div>

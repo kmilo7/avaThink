@@ -1,3 +1,5 @@
+import { LABELS } from "@/lib/labels";
+
 type AdminBarProps = {
   editingEnabled: boolean;
   toggling: boolean;
@@ -19,17 +21,17 @@ export default function AdminBar({
   onToggleAvatars,
   onSignOut,
 }: AdminBarProps) {
-  let toggleLabel = "EDICIÓN OFF";
+  let toggleLabel: string = LABELS.editOff;
   let toggleClass = "border-line bg-bg text-fg hover:border-fg";
 
   if (editingEnabled) {
-    toggleLabel = "EDICIÓN ON";
+    toggleLabel = LABELS.editOn;
     toggleClass = "border-meme bg-meme text-strong";
   }
 
   return (
     <section
-      aria-label="Barra de administrador"
+      aria-label="Admin bar"
       className="mb-6 border border-line bg-panel px-4 py-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -48,7 +50,7 @@ export default function AdminBar({
             onClick={onToggleEditing}
             className={`border px-3 py-1.5 text-xs tracking-[0.15em] disabled:opacity-50 ${toggleClass}`}
           >
-            {toggling ? "ACTUALIZANDO..." : toggleLabel}
+            {toggling ? "UPDATING..." : toggleLabel}
           </button>
           <button
             type="button"
@@ -59,14 +61,14 @@ export default function AdminBar({
                 : "border-line bg-bg text-fg hover:border-fg"
             }`}
           >
-            [ AVATARES ]
+            { LABELS.avatarsButton }
           </button>
           <button
             type="button"
             onClick={onSignOut}
             className="border border-line px-3 py-1.5 text-xs tracking-[0.15em] text-fg hover:border-fg"
           >
-            SALIR
+            { LABELS.exitButton }
           </button>
         </div>
       </div>

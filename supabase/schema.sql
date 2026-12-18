@@ -211,4 +211,4 @@ $$;
 grant execute on function check_access_code(text, text) to anon, authenticated;
 
 insert into board_secrets (board_id, access_code)
-select id, 'TI2026' from boards where slug = 'curso-soporte-ti';
+select id, 'CAMBIA_ESTE_CODIGO' from boards where slug = 'curso-soporte-ti';

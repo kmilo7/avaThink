@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import SiteFooter from "@/components/SiteFooter";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={`${jetbrainsMono.variable} h-full`}>
       <body className={`${jetbrainsMono.className} min-h-full antialiased`}>
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

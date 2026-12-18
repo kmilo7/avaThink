@@ -108,7 +108,7 @@ export default function ExportCard({
         </div>
 
         <footer className="mt-6 flex items-center justify-between border border-line bg-panel px-6 py-4 text-xs tracking-[0.15em] text-fg">
-          <span>{boardName}</span>
+          <span>{boardName} · avaThink por kmilo7</span>
           <span>{dateLabel}</span>
         </footer>
       </div>
